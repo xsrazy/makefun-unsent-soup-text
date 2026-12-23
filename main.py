@@ -2,7 +2,14 @@
 """Write the unsent text message entry to entry.txt.
 
 The whole entry is one sentence: the text message its maker wishes
-they had sent to someone and never did.
+they had sent to someone and never did. The sentence stays in the
+lowercase voice of a real text, with one concrete domestic detail
+(too much soup again) carrying the whole feeling, and no second
+sentence or explanation after it.
+
+Output contract: UTF-8 bytes in $MAKEFUN_OUTPUT_DIR/entry.txt
+(default /output/entry.txt), 1-240 characters, a single line, no
+trailing newline, file mode 0644.
 """
 
 import os
@@ -11,14 +18,20 @@ from pathlib import Path
 LINE = "hey, i made too much soup again and for a second i forgot you don't live here anymore."
 
 
-def main() -> None:
-    if not 1 <= len(LINE) <= 240:
+def validate(line: str) -> bytes:
+    """Check the gate rules and return the exact UTF-8 bytes to write."""
+    if not 1 <= len(line) <= 240:
         raise ValueError("entry must be 1-240 characters")
-    if "\n" in LINE or "\r" in LINE:
+    if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
-    data = LINE.encode("utf-8")
-    if not 1 <= len(data.decode("utf-8")) <= 240:
-        raise ValueError("entry must be 1-240 characters")
+    data = line.encode("utf-8")
+    if data.decode("utf-8") != line:
+        raise ValueError("entry must round-trip as UTF-8")
+    return data
+
+
+def main() -> None:
+    data = validate(LINE)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "entry.txt"
