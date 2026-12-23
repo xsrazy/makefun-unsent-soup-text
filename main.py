@@ -9,7 +9,8 @@ sentence or explanation after it.
 
 Output contract: UTF-8 bytes in $MAKEFUN_OUTPUT_DIR/entry.txt
 (default /output/entry.txt), 1-240 characters, a single line, no
-trailing newline, file mode 0644.
+trailing newline, file mode 0644. Nothing is added after the soup:
+the forgetting is the whole message.
 """
 
 import os
@@ -30,15 +31,19 @@ def validate(line: str) -> bytes:
     return data
 
 
-def main() -> None:
-    data = validate(LINE)
+def write_entry(data: bytes) -> Path:
+    """Write exact entry bytes: UTF-8, no trailing newline, mode 0644."""
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "entry.txt"
-    # Write exact bytes: UTF-8, no trailing newline.
     with open(out_path, "wb") as f:
         f.write(data)
     os.chmod(out_path, 0o644)
+    return out_path
+
+
+def main() -> None:
+    write_entry(validate(LINE))
 
 
 if __name__ == "__main__":
